@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bali — September Journey</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Bebas+Neue&family=DM+Sans:wght@300;400&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --gold:#C9A84C;
+  --sand:#F2E8D5;
+  --deep:#0D1A14;
+  --forest:#1C3829;
+  --mist:#8BA89A;
+}
+html{scroll-behavior:smooth;}
+body{
+  font-family:'DM Sans',sans-serif;
+  background:var(--deep);
+  color:var(--sand);
+  overflow-x:hidden;
+  cursor:none;
+}
+::-webkit-scrollbar{width:3px;}
+::-webkit-scrollbar-track{background:var(--deep);}
+::-webkit-scrollbar-thumb{background:var(--gold);}
+
+/* CURSOR */
+#cur{width:10px;height:10px;background:var(--gold);border-radius:50%;position:fixed;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:width .15s,height .15s;}
+#cur-ring{width:34px;height:34px;border:1px solid rgba(201,168,76,.5);border-radius:50%;position:fixed;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:left .1s ease-out,top .1s ease-out;}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:200;padding:1.4rem 3rem;display:flex;justify-content:space-between;align-items:center;background:linear-gradient(to bottom,rgba(13,26,20,.75),transparent);}
+.nav-logo{font-family:'Bebas Neue',sans-serif;font-size:1.3rem;letter-spacing:.25em;color:var(--gold);}
+.nav-links{display:flex;gap:2.5rem;list-style:none;}
+.nav-links a{font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:rgba(242,232,213,.55);text-decoration:none;transition:color .2s;}
+.nav-links a:hover{color:var(--gold);}
+@media(max-width:700px){.nav-links{display:none;}nav{padding:1.2rem 1.5rem;}}
+
+/* ── HERO: true multi-layer parallax ── */
+#hero{
+  position:relative;
+  height:100vh;
+  overflow:hidden;
+  display:flex;align-items:center;justify-content:center;
+}
+/* Each layer is absolutely positioned and moved by JS at different rates */
+.p-layer{position:absolute;inset:-30% -10%;will-change:transform;background-size:cover;background-position:center;}
+#layer-sky{
+  background-image:url('https://images.unsplash.com/photo-1537996194471-e657df975ab4?w=1800&q=80');
+  z-index:1;
+}
+/* Gradient fog layer — moves slower than sky */
+#layer-fog{
+  z-index:2;
+  background:radial-gradient(ellipse 120% 60% at 50% 100%,rgba(13,26,20,.9) 0%,transparent 70%);
+}
+/* Dark vignette — barely moves */
+#layer-dark{
+  z-index:3;
+  background:linear-gradient(to bottom,rgba(13,26,20,.25) 0%,rgba(13,26,20,.0) 40%,rgba(13,26,20,.95) 100%);
+}
+/* Foreground palm silhouette overlay — moves fastest */
+#layer-fg{
+  z-index:4;
+  background-image:url('https://images.unsplash.com/photo-1573790387438-4da905039392?w=1200&q=60');
+  background-size:cover;
+  background-position:bottom center;
+  opacity:.18;
+  mix-blend-mode:luminosity;
+}
+
+.hero-text{
+  position:relative;
+  z-index:10;
+  text-align:center;
+  padding:2rem;
+  will-change:transform;
+}
+.hero-eyebrow{font-size:10px;letter-spacing:.45em;text-transform:uppercase;color:var(--gold);margin-bottom:2rem;opacity:0;animation:fadeUp 1s .5s forwards;}
+.hero-title{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:clamp(6rem,16vw,14rem);
+  line-height:.85;
+  color:var(--sand);
+  opacity:0;
+  animation:fadeUp 1s .7s forwards;
+}
+.hero-sub-title{
+  display:block;
+  font-family:'Cormorant Garamond',serif;
+  font-style:italic;
+  font-weight:300;
+  font-size:clamp(1.4rem,3.5vw,3rem);
+  letter-spacing:.25em;
+  color:var(--gold);
+  margin-top:.8rem;
+}
+.hero-meta{margin-top:2.5rem;font-size:11px;letter-spacing:.25em;text-transform:uppercase;color:var(--mist);opacity:0;animation:fadeUp 1s 1s forwards;}
+.scroll-hint{position:absolute;bottom:2.5rem;left:50%;transform:translateX(-50%);z-index:10;display:flex;flex-direction:column;align-items:center;gap:6px;opacity:0;animation:fadeIn 1s 1.6s forwards;}
+.scroll-hint span{font-size:9px;letter-spacing:.35em;text-transform:uppercase;color:var(--mist);}
+.scroll-line{width:1px;height:48px;background:linear-gradient(to bottom,var(--gold),transparent);animation:pulse 2s ease-in-out infinite;}
+
+/* ── PARALLAX SCENE WRAPPER ── */
+.scene{
+  position:relative;
+  height:85vh;
+  overflow:hidden;
+  display:flex;align-items:center;
+}
+/* Each scene has its own layers stacked absolutely */
+.scene .bg{position:absolute;inset:-25% -5%;background-size:cover;background-position:center;will-change:transform;z-index:0;}
+.scene .mid{position:absolute;inset:-15% -5%;background-size:cover;background-position:center bottom;will-change:transform;z-index:1;opacity:.35;mix-blend-mode:multiply;}
+.scene .shade{position:absolute;inset:0;z-index:2;}
+.scene .content{position:relative;z-index:5;padding:4rem 5vw;max-width:620px;}
+.scene.right .content{margin-left:auto;text-align:right;}
+.scene-label{font-size:10px;letter-spacing:.4em;text-transform:uppercase;color:var(--gold);margin-bottom:1rem;}
+.scene-h{font-family:'Bebas Neue',sans-serif;font-size:clamp(3rem,7vw,6rem);line-height:.9;color:var(--sand);margin-bottom:1rem;}
+.scene-p{font-size:14px;line-height:1.85;color:rgba(242,232,213,.7);margin-bottom:1.5rem;}
+.tag{display:inline-block;font-size:9px;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);border:1px solid rgba(201,168,76,.35);padding:5px 14px;margin:0 6px 6px 0;}
+
+/* ── TEXT SECTIONS ── */
+.text-section{padding:8rem 2rem;max-width:860px;margin:0 auto;text-align:center;position:relative;}
+.text-section::before{content:attr(data-bg);position:absolute;font-family:'Bebas Neue',sans-serif;font-size:16vw;color:rgba(201,168,76,.03);top:50%;left:50%;transform:translate(-50%,-50%);white-space:nowrap;pointer-events:none;}
+.sec-label{font-size:10px;letter-spacing:.4em;text-transform:uppercase;color:var(--gold);margin-bottom:1.5rem;}
+.sec-h{font-family:'Cormorant Garamond',serif;font-size:clamp(2.2rem,4.5vw,3.8rem);font-weight:300;line-height:1.2;color:var(--sand);margin-bottom:1.5rem;}
+.gold-line{width:50px;height:1px;background:var(--gold);margin:2rem auto;}
+.sec-p{font-size:15px;line-height:1.95;color:var(--mist);}
+
+/* ── ITINERARY ── */
+.itin{padding:7rem 2rem;background:var(--forest);position:relative;}
+.itin::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,var(--gold),transparent);}
+.itin-inner{max-width:1100px;margin:0 auto;}
+.itin-head{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:4rem;}
+.itin-head h2{font-family:'Bebas Neue',sans-serif;font-size:clamp(2.5rem,5vw,4.5rem);color:var(--sand);line-height:.9;}
+.itin-head p{font-size:13px;color:var(--mist);max-width:220px;text-align:right;line-height:1.7;}
+.days{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:1.5px;background:rgba(139,168,154,.08);}
+.day{background:var(--forest);padding:2.2rem 1.8rem;position:relative;overflow:hidden;transition:background .3s;}
+.day::after{content:'';position:absolute;bottom:0;left:0;width:100%;height:2px;background:var(--gold);transform:scaleX(0);transform-origin:left;transition:transform .4s ease;}
+.day:hover{background:#243f31;}
+.day:hover::after{transform:scaleX(1);}
+.day-n{font-family:'Bebas Neue',sans-serif;font-size:3.5rem;color:rgba(201,168,76,.12);line-height:1;}
+.day-t{font-family:'Cormorant Garamond',serif;font-size:1.3rem;font-weight:300;color:var(--sand);margin:.4rem 0 .6rem;}
+.day-d{font-size:12px;line-height:1.85;color:var(--mist);}
+.day-tag{font-size:9px;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);margin-top:1rem;display:block;}
+@media(max-width:700px){.itin-head{flex-direction:column;align-items:flex-start;gap:1rem;}.itin-head p{text-align:left;}}
+
+/* ── BUDGET ── */
+.budget{padding:8rem 2rem;background:var(--deep);}
+.budget-inner{max-width:1050px;margin:0 auto;display:grid;grid-template-columns:1fr 1.4fr;gap:5rem;align-items:center;}
+.b-left h2{font-family:'Bebas Neue',sans-serif;font-size:clamp(3rem,6vw,5.5rem);line-height:.9;color:var(--sand);margin-bottom:1.5rem;}
+.b-left p{font-size:14px;line-height:1.9;color:var(--mist);margin-bottom:2rem;}
+.total{display:inline-flex;align-items:baseline;gap:6px;}
+.total .sym{font-size:1.4rem;color:var(--gold);}
+.total .num{font-family:'Bebas Neue',sans-serif;font-size:4.5rem;color:var(--gold);line-height:1;}
+.total .lbl{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--mist);align-self:center;line-height:1.4;}
+.rows{margin-top:0;}
+.row{display:flex;justify-content:space-between;align-items:center;padding:1rem 0;border-bottom:1px solid rgba(139,168,154,.12);position:relative;}
+.row::before{content:'';position:absolute;left:0;bottom:-1px;height:1px;width:0;background:var(--gold);transition:width .5s ease;}
+.row:hover::before{width:100%;}
+.row .rn{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--mist);min-width:120px;}
+.row .rb{flex:1;height:2px;background:rgba(139,168,154,.1);margin:0 1.2rem;overflow:hidden;}
+.row .rf{height:100%;background:var(--gold);width:0;transition:width 1.3s cubic-bezier(.4,0,.2,1);}
+.row .rv{font-family:'Cormorant Garamond',serif;font-size:1.15rem;color:var(--sand);}
+@media(max-width:700px){.budget-inner{grid-template-columns:1fr;gap:3rem;}}
+
+/* ── QUOTE SCENE ── */
+.quote-scene{height:90vh;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;}
+.q-bg{position:absolute;inset:-20% -5%;background:url('https://images.unsplash.com/photo-1518548419970-58e3b4079ab2?w=1800&q=80') center/cover;will-change:transform;z-index:0;}
+.q-mid{position:absolute;inset:0;z-index:1;background:radial-gradient(ellipse 80% 80% at 50% 50%,rgba(13,26,20,.2) 0%,rgba(13,26,20,.88) 100%);}
+.q-content{position:relative;z-index:5;text-align:center;padding:2rem;will-change:transform;}
+.q-content blockquote{font-family:'Cormorant Garamond',serif;font-size:clamp(2rem,5vw,4.2rem);font-weight:300;font-style:italic;color:var(--sand);line-height:1.25;margin-bottom:1.5rem;}
+.q-content cite{font-size:10px;letter-spacing:.4em;text-transform:uppercase;color:var(--gold);}
+
+/* ── ESSENTIALS ── */
+.ess{padding:7rem 2rem;}
+.ess-inner{max-width:1050px;margin:0 auto;display:grid;grid-template-columns:1fr 2fr;gap:5rem;align-items:start;}
+.ess-left h2{font-family:'Bebas Neue',sans-serif;font-size:clamp(2.5rem,5vw,4.5rem);line-height:.9;color:var(--sand);position:sticky;top:3rem;}
+.ess-item{padding:1.8rem 0;border-bottom:1px solid rgba(139,168,154,.1);display:grid;grid-template-columns:2.5rem 1fr;gap:1.2rem;}
+.ess-n{font-family:'Bebas Neue',sans-serif;font-size:1.4rem;color:var(--gold);opacity:.5;}
+.ess-t{font-family:'Cormorant Garamond',serif;font-size:1.2rem;color:var(--sand);margin-bottom:.4rem;}
+.ess-d{font-size:13px;line-height:1.8;color:var(--mist);}
+@media(max-width:700px){.ess-inner{grid-template-columns:1fr;gap:3rem;}}
+
+/* ── FOOTER ── */
+footer{background:var(--forest);padding:5rem 2rem;text-align:center;position:relative;overflow:hidden;}
+footer::before{content:'BALI';position:absolute;font-family:'Bebas Neue',sans-serif;font-size:28vw;color:rgba(201,168,76,.03);top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none;}
+footer h2{font-family:'Cormorant Garamond',serif;font-size:clamp(1.8rem,4vw,3rem);font-weight:300;font-style:italic;color:var(--sand);margin-bottom:.8rem;}
+footer p{font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--mist);margin-bottom:2.5rem;}
+.cta{display:inline-block;font-size:10px;letter-spacing:.35em;text-transform:uppercase;color:var(--deep);background:var(--gold);padding:.9rem 2.8rem;border:none;cursor:pointer;transition:background .25s,transform .2s;}
+.cta:hover{background:var(--sand);transform:translateY(-2px);}
+.ft-meta{margin-top:3.5rem;font-size:10px;letter-spacing:.2em;color:rgba(139,168,154,.35);}
+
+/* REVEAL */
+.reveal{opacity:0;transform:translateY(35px);transition:opacity .85s ease,transform .85s ease;}
+.reveal.in{opacity:1;transform:translateY(0);}
+
+/* ANIMS */
+@keyframes fadeUp{from{opacity:0;transform:translateY(28px);}to{opacity:1;transform:translateY(0);}}
+@keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.3;}}
+</style>
+</head>
+<body>
+
+<div id="cur"></div>
+<div id="cur-ring"></div>
+
+<nav>
+  <div class="nav-logo">Bali ✦ September</div>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#itinerary">Itinerary</a></li>
+    <li><a href="#budget">Budget</a></li>
+    <li><a href="#essentials">Essentials</a></li>
+  </ul>
+</nav>
+
+<!-- ═══ HERO — 4 layers at different parallax speeds ═══ -->
+<section id="hero">
+  <!-- Layer 1: sky/main bg — slowest (speed 0.2) -->
+  <div class="p-layer" id="layer-sky" data-speed="0.18"></div>
+  <!-- Layer 2: fog gradient — slightly faster -->
+  <div class="p-layer" id="layer-fog" data-speed="0.30"></div>
+  <!-- Layer 3: dark vignette — medium -->
+  <div class="p-layer" id="layer-dark" data-speed="0.10"></div>
+  <!-- Layer 4: foreground texture — fastest (creates depth) -->
+  <div class="p-layer" id="layer-fg" data-speed="0.55"></div>
+
+  <!-- Text moves at its own speed (slightly faster than sky) -->
+  <div class="hero-text" id="hero-text" data-speed="0.40">
+    <p class="hero-eyebrow">The Island of the Gods &nbsp;·&nbsp; September 2026</p>
+    <h1 class="hero-title">
+      BALI
+      <span class="hero-sub-title">Where temples meet the sea</span>
+    </h1>
+    <p class="hero-meta">7 Days &nbsp;·&nbsp; Mid-Range &nbsp;·&nbsp; From Pakistan</p>
+  </div>
+
+  <div class="scroll-hint">
+    <span>Scroll to explore</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- ═══ INTRO ═══ -->
+<section class="text-section" id="about" data-bg="BALI">
+  <p class="sec-label reveal">Your September Escape</p>
+  <h2 class="sec-h reveal">Bali in September is<br><em>exactly right</em></h2>
+  <div class="gold-line reveal"></div>
+  <p class="sec-p reveal">September is Bali's sweet spot — the dry season is still running, but the July–August crowds have gone home. Prices drop quietly. Temples breathe. Rice terraces glow. You get all of Bali's magic for around <strong style="color:var(--sand);">$1,325 USD</strong> total from Pakistan.</p>
+</section>
+
+<!-- ═══ SCENE 1: Rice Terraces — 2 layers at different speeds ═══ -->
+<section class="scene" data-section="1">
+  <!-- bg layer moves slower -->
+  <div class="bg" data-speed="0.15"
+    style="background-image:url('https://images.unsplash.com/photo-1555400082-4de3bc43a7d0?w=1800&q=80');">
+  </div>
+  <!-- mid layer moves faster — creates separation depth -->
+  <div class="mid" data-speed="0.40"
+    style="background-image:url('https://images.unsplash.com/photo-1537953773345-d172ccf13cf1?w=900&q=60');background-position:bottom;">
+  </div>
+  <div class="shade" style="background:linear-gradient(120deg,rgba(13,26,20,.88) 0%,rgba(13,26,20,.3) 100%);"></div>
+  <div class="content reveal">
+    <p class="scene-label">Ubud · Day 1–2</p>
+    <h2 class="scene-h">RICE<br>TERRACES</h2>
+    <p class="scene-p">Wake up to misty mornings in Ubud. Walk the Campuhan Ridge, photograph the emerald tiers of Tegallalang, and lose yourself in the Monkey Forest.</p>
+    <span class="tag">Cultural</span><span class="tag">Hiking</span><span class="tag">~$25/day</span>
+  </div>
+</section>
+
+<!-- ═══ SCENE 2: Temple — 2 layers ═══ -->
+<section class="scene right" data-section="2">
+  <div class="bg" data-speed="0.12"
+    style="background-image:url('https://images.unsplash.com/photo-1512100356356-de1b84283e18?w=1800&q=80');background-position:center top;">
+  </div>
+  <div class="mid" data-speed="0.38"
+    style="background-image:url('https://images.unsplash.com/photo-1604999333679-b86d54738315?w=900&q=60');">
+  </div>
+  <div class="shade" style="background:linear-gradient(240deg,rgba(13,26,20,.88) 0%,rgba(13,26,20,.25) 100%);"></div>
+  <div class="content reveal">
+    <p class="scene-label">Tanah Lot · Day 3</p>
+    <h2 class="scene-h">OCEAN<br>TEMPLES</h2>
+    <p class="scene-p">Stand at the edge of the world as the sun melts into the Indian Ocean behind Tanah Lot's ancient silhouette. A moment that stays with you forever.</p>
+    <span class="tag">Spiritual</span><span class="tag">Sunset</span><span class="tag">Free</span>
+  </div>
+</section>
+
+<!-- ═══ ITINERARY ═══ -->
+<section class="itin" id="itinerary">
+  <div class="itin-inner">
+    <div class="itin-head reveal">
+      <h2>7 DAYS<br>IN PARADISE</h2>
+      <p>A curated journey through Bali's finest landscapes, temples, and hidden corners.</p>
+    </div>
+    <div class="days">
+      <div class="day reveal"><div class="day-n">01</div><div class="day-t">Arrival & Seminyak</div><div class="day-d">Land at Ngurah Rai, Grab to hotel. Evening stroll along Seminyak beach, dinner at a beachside warung.</div><span class="day-tag">✦ Arrival</span></div>
+      <div class="day reveal"><div class="day-n">02</div><div class="day-t">Ubud & Rice Terraces</div><div class="day-d">Tegallalang terraces, Sacred Monkey Forest, Ubud Palace and traditional market. Back for sunset.</div><span class="day-tag">✦ Culture</span></div>
+      <div class="day reveal"><div class="day-n">03</div><div class="day-t">Temple Trail</div><div class="day-d">Tanah Lot at sunrise, Uluwatu in the afternoon. Kecak fire dance at the clifftop amphitheatre at dusk.</div><span class="day-tag">✦ Spiritual</span></div>
+      <div class="day reveal"><div class="day-n">04</div><div class="day-t">Nusa Penida</div><div class="day-d">Speedboat from Sanur. Kelingking Beach's T-Rex cliff, Crystal Bay snorkelling, Broken Beach.</div><span class="day-tag">✦ Island Day</span></div>
+      <div class="day reveal"><div class="day-n">05</div><div class="day-t">Canggu & Surf</div><div class="day-d">Morning surf lesson at Batu Bolong, Canggu cafés and rice fields, sunset at Old Man's bar.</div><span class="day-tag">✦ Beach</span></div>
+      <div class="day reveal"><div class="day-n">06</div><div class="day-t">Mount Batur Sunrise</div><div class="day-d">3am volcanic sunrise hike. Watch dawn break over the caldera lake. Afternoon spa.</div><span class="day-tag">✦ Adventure</span></div>
+      <div class="day reveal"><div class="day-n">07</div><div class="day-t">Last Day & Departure</div><div class="day-d">Rooftop café, last swim, souvenir shopping. Transfer to airport for your night flight home.</div><span class="day-tag">✦ Farewell</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ SCENE 3: Beach ═══ -->
+<section class="scene" data-section="3">
+  <div class="bg" data-speed="0.16"
+    style="background-image:url('https://images.unsplash.com/photo-1544551763-46a013bb70d5?w=1800&q=80');">
+  </div>
+  <div class="mid" data-speed="0.42"
+    style="background-image:url('https://images.unsplash.com/photo-1518548419970-58e3b4079ab2?w=900&q=60');">
+  </div>
+  <div class="shade" style="background:linear-gradient(120deg,rgba(13,26,20,.82) 0%,rgba(13,26,20,.2) 100%);"></div>
+  <div class="content reveal">
+    <p class="scene-label">Seminyak · Days 1 & 7</p>
+    <h2 class="scene-h">SUNSET<br>BEACHES</h2>
+    <p class="scene-p">Bali's west coast beaches are legendary for their golden hour. Kick off your shoes, wade into the warm Indian Ocean, and let the week wash over you.</p>
+    <span class="tag">Beaches</span><span class="tag">Nightlife</span><span class="tag">Sunsets</span>
+  </div>
+</section>
+
+<!-- ═══ BUDGET ═══ -->
+<section class="budget" id="budget">
+  <div class="budget-inner">
+    <div class="b-left reveal">
+      <p class="sec-label">Mid-Range Budget</p>
+      <h2>YOUR<br>TOTAL<br>COST</h2>
+      <p>Everything — from Lahore to a Bali sun lounger and back again.</p>
+      <div class="total">
+        <span class="sym">$</span>
+        <span class="num" id="count">0</span>
+        <span class="lbl">USD<br>all‑in</span>
+      </div>
+    </div>
+    <div class="rows reveal" id="brows">
+      <div class="row"><span class="rn">Accommodation</span><div class="rb"><div class="rf" data-w="26"></div></div><span class="rv">$350</span></div>
+      <div class="row"><span class="rn">Food & Drinks</span><div class="rb"><div class="rf" data-w="13"></div></div><span class="rv">$175</span></div>
+      <div class="row"><span class="rn">Transport</span><div class="rb"><div class="rf" data-w="8"></div></div><span class="rv">$105</span></div>
+      <div class="row"><span class="rn">Activities</span><div class="rb"><div class="rf" data-w="11"></div></div><span class="rv">$140</span></div>
+      <div class="row"><span class="rn">Visa (B211A)</span><div class="rb"><div class="rf" data-w="12"></div></div><span class="rv">$155</span></div>
+      <div class="row"><span class="rn">Return Flights</span><div class="rb"><div class="rf" data-w="30"></div></div><span class="rv">$400</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ QUOTE SCENE — bg + text at different speeds ═══ -->
+<section class="quote-scene" id="q-scene">
+  <div class="q-bg" id="q-bg" data-speed="0.20"></div>
+  <div class="q-mid"></div>
+  <div class="q-content reveal" id="q-text" data-speed="0.45">
+    <blockquote>"September is when<br>Bali breathes again."</blockquote>
+    <cite>Dry season &nbsp;·&nbsp; Low crowds &nbsp;·&nbsp; Full magic</cite>
+  </div>
+</section>
+
+<!-- ═══ ESSENTIALS ═══ -->
+<section class="ess" id="essentials">
+  <div class="ess-inner">
+    <div class="ess-left reveal"><h2>BEFORE<br>YOU<br>FLY</h2></div>
+    <div>
+      <div class="ess-item reveal"><div class="ess-n">01</div><div><div class="ess-t">Visa — B211A Tourist Visa</div><div class="ess-d">Pakistani passport holders cannot get Visa on Arrival. Apply for B211A at least 2–3 weeks before travel. Cost ~$155. Need: passport (6+ months valid), photo, bank statement showing $2,000 USD.</div></div></div>
+      <div class="ess-item reveal"><div class="ess-n">02</div><div><div class="ess-t">Best Flight Route</div><div class="ess-d">Lahore (LHE) or Karachi (KHI) → Kuala Lumpur (KUL) or Singapore (SIN) → Denpasar (DPS). Malaysia Airlines, AirAsia, Singapore Airlines. Budget ~$400 USD return.</div></div></div>
+      <div class="ess-item reveal"><div class="ess-n">03</div><div><div class="ess-t">Money & Currency</div><div class="ess-d">Indonesian Rupiah (IDR). 1 USD ≈ 16,000 IDR. Carry cash for warungs and markets. Use Bank BCA/BNI ATMs. Exchange only at licensed money changers.</div></div></div>
+      <div class="ess-item reveal"><div class="ess-n">04</div><div><div class="ess-t">September Weather</div><div class="ess-d">Dry season. 27–31°C, minimal rain, low humidity. Perfect for hiking, beaches, and temples. Pack light clothing, sunscreen, and a sarong for temple visits.</div></div></div>
+      <div class="ess-item reveal"><div class="ess-n">05</div><div><div class="ess-t">Language</div><div class="ess-d">Bahasa Indonesia (official), Balinese (local). English is widely spoken in all tourist areas. No language barrier for travellers.</div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ FOOTER ═══ -->
+<footer>
+  <h2>Ready to discover Bali?</h2>
+  <p>September 2026 &nbsp;·&nbsp; 7 Days &nbsp;·&nbsp; $1,325 all-in</p>
+  <button class="cta" onclick="window.scrollTo({top:0,behavior:'smooth'})">Plan Your Journey ↑</button>
+  <div class="ft-meta">Bali, Indonesia &nbsp;·&nbsp; Island of the Gods &nbsp;·&nbsp; 2026 Travel Guide</div>
+</footer>
+
+<script>
+/* ─────────────────────────────────────────────
+   TRUE PARALLAX ENGINE
+   Every layer has data-speed (0–1).
+   On scroll, we read the section's position relative
+   to viewport and translate each layer independently.
+   Result: layers genuinely move at different rates
+   creating real depth perception.
+───────────────────────────────────────────── */
+
+const lerp = (a, b, t) => a + (b - a) * t;
+
+// Cursor
+const cur = document.getElementById('cur');
+const ring = document.getElementById('cur-ring');
+let rx = 0, ry = 0;
+document.addEventListener('mousemove', e => {
+  cur.style.left = e.clientX + 'px';
+  cur.style.top  = e.clientY + 'px';
+  rx = e.clientX; ry = e.clientY;
+});
+(function animRing() {
+  ring.style.left = rx + 'px';
+  ring.style.top  = ry + 'px';
+  requestAnimationFrame(animRing);
+})();
+
+// ── HERO PARALLAX ──
+// Collect all hero layers + text
+const heroEl    = document.getElementById('hero');
+const heroLayers = [
+  ...document.querySelectorAll('#hero .p-layer'),
+  document.getElementById('hero-text')
+];
+
+// ── SCENE PARALLAX ──
+// Each .scene contains .bg and .mid with their own data-speed
+const scenes = document.querySelectorAll('.scene');
+
+// ── QUOTE SCENE ──
+const qScene = document.getElementById('q-scene');
+const qBg    = document.getElementById('q-bg');
+const qText  = document.getElementById('q-text');
+
+function onScroll() {
+  const sy = window.scrollY;
+  const wh = window.innerHeight;
+
+  // HERO: move layers based on scroll from top
+  // Each layer translates by: scrollY * speed (positive = moves down slower = parallax)
+  heroLayers.forEach(layer => {
+    const speed = parseFloat(layer.dataset.speed || 0.3);
+    layer.style.transform = `translateY(${sy * speed}px)`;
+  });
+
+  // SCENES: move .bg and .mid based on how far the section centre is from viewport centre
+  scenes.forEach(scene => {
+    const rect = scene.getBoundingClientRect();
+    // offset: 0 when scene centre is at viewport centre
+    const offset = rect.top + rect.height / 2 - wh / 2;
+
+    scene.querySelectorAll('.bg, .mid').forEach(layer => {
+      const speed = parseFloat(layer.dataset.speed || 0.2);
+      // bg moves slower (small speed) → feels far away
+      // mid moves faster (bigger speed) → feels close
+      layer.style.transform = `translateY(${offset * speed}px)`;
+    });
+  });
+
+  // QUOTE SCENE
+  if (qScene) {
+    const rect = qScene.getBoundingClientRect();
+    const offset = rect.top + rect.height / 2 - wh / 2;
+    qBg.style.transform   = `translateY(${offset * 0.25}px)`;
+    qText.style.transform = `translateY(${offset * -0.12}px)`;
+  }
+}
+
+window.addEventListener('scroll', onScroll, { passive: true });
+onScroll(); // init on load
+
+// ── REVEAL ON SCROLL ──
+const revEls = document.querySelectorAll('.reveal');
+const io = new IntersectionObserver((entries) => {
+  entries.forEach((e, i) => {
+    if (e.isIntersecting) {
+      setTimeout(() => e.target.classList.add('in'), i * 70);
+      io.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.1 });
+revEls.forEach(el => io.observe(el));
+
+// ── BUDGET BARS + COUNT-UP ──
+const brows = document.getElementById('brows');
+let fired = false;
+const bio = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting && !fired) {
+      fired = true;
+      document.querySelectorAll('.rf').forEach(b => b.style.width = b.dataset.w + '%');
+      let n = 0; const target = 1325;
+      const el = document.getElementById('count');
+      const iv = setInterval(() => {
+        n = Math.min(n + 18, target);
+        el.textContent = Math.round(n).toLocaleString();
+        if (n >= target) clearInterval(iv);
+      }, 16);
+      bio.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.25 });
+if (brows) bio.observe(brows);
+</script>
+</body>
+</html>
